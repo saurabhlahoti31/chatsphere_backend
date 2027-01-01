@@ -1,7 +1,7 @@
 import http from 'http';
 import { Server } from 'socket.io';
 import dotenv from 'dotenv';
-import app from './app.js';
+import app, { allowedOrigins } from './app.js';
 import connectDB from './config/db.js';
 import socketHandler from './socket/socketHandler.js';
 
@@ -17,11 +17,7 @@ const server = http.createServer(app);
 // Mount Socket.io Server
 const io = new Server(server, {
   cors: {
-    origin: [
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
-      process.env.FRONTEND_URL
-    ].filter(Boolean),
+    origin: allowedOrigins,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true,
   },

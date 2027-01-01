@@ -33,10 +33,10 @@ app.use(helmet({
 }));
 
 // CORS setup
-const allowedOrigins = [
+export const allowedOrigins = [
   'http://localhost:5173', // Vite default port
   'http://127.0.0.1:5173',
-  process.env.FRONTEND_URL
+  process.env.FRONTEND_URL?.trim().replace(/\/+$/, '')
 ].filter(Boolean);
 
 app.use(cors({
