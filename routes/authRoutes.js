@@ -13,6 +13,7 @@ import {
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import upload from '../middleware/upload.js';
+import { getIceServers } from '../config/iceServers.js';
 
 const router = express.Router();
 
@@ -25,6 +26,9 @@ router.post('/forgot-password', forgotPassword);
 router.post('/reset-password/:resetToken', resetPassword);
 
 // Protected routes
+router.get('/ice-servers', protect, (req, res) => {
+  res.set('Cache-Control', 'no-store').json({ iceServers: getIceServers(req.user._id) });
+});
 router.get('/profile', protect, getProfile);
 router.put('/profile', protect, upload.single('avatar'), updateProfile);
 router.post('/logout', protect, logout);
