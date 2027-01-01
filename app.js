@@ -3,8 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import passport from 'passport';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { uploadDirectory } from './config/uploads.js';
 
 // Import Middleware
 import errorHandler from './middleware/errorHandler.js';
@@ -22,10 +21,6 @@ import adminRoutes from './routes/adminRoutes.js';
 import './config/passport.js';
 
 const app = express();
-
-// ES Modules __dirname resolution
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Security Headers (Helmet)
 app.use(helmet({
@@ -66,7 +61,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(passport.initialize());
 
 // Static folder serving for local file uploads (fallback)
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(uploadDirectory), (_req, res) => {
+  res.status(404).type('text').send('This shared file is unavailable. Ask the sender to upload it again.');
+});
 
 // Apply rate limiter to all API calls
 app.use('/api/', apiLimiter);

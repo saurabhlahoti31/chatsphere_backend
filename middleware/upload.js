@@ -1,17 +1,16 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { isCloudinaryConfigured } from '../config/cloudinary.js';
+import { hasPersistentUploadDirectory, uploadDirectory } from '../config/uploads.js';
 
 // Ensure uploads directory exists
-const uploadDir = './uploads';
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+fs.mkdirSync(uploadDirectory, { recursive: true });
 
 // Multer disk storage configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, uploadDir);
+    cb(null, uploadDirectory);
   },
   filename: (req, file, cb) => {
     // Generate unique name: timestamp + random number + original extension
@@ -22,6 +21,12 @@ const storage = multer.diskStorage({
 
 // File filter (allowing images, video, audio, pdf, docx, zip)
 const fileFilter = (req, file, cb) => {
+  if (process.env.RENDER === 'true' && !isCloudinaryConfigured && !hasPersistentUploadDirectory) {
+    const error = new Error('File sharing is unavailable until persistent storage is configured.');
+    error.statusCode = 503;
+    return cb(error);
+  }
+
   const allowedExtensions = [
     '.png', '.jpg', '.jpeg', '.gif', '.webp', // Images
     '.mp4', '.mov', '.avi', '.mkv',           // Videos
