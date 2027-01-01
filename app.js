@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import passport from 'passport';
 import { uploadDirectory } from './config/uploads.js';
+import { serveMongoUpload } from './utils/mongoUploads.js';
 
 // Import Middleware
 import errorHandler from './middleware/errorHandler.js';
@@ -61,6 +62,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(passport.initialize());
 
 // Static folder serving for local file uploads (fallback)
+app.get('/uploads/stored/:name', serveMongoUpload);
 app.use('/uploads', express.static(uploadDirectory), (_req, res) => {
   res.status(404).type('text').send('This shared file is unavailable. Ask the sender to upload it again.');
 });

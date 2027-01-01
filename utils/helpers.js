@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
 import fs from 'fs';
+import { useMongoUploads } from '../config/uploads.js';
+import { storeMongoUpload } from './mongoUploads.js';
 
 // Generate JWT token
 export const generateToken = (id) => {
@@ -68,7 +70,11 @@ export const uploadFile = async (file, folder = 'chatsphere') => {
   if (!file) return null;
 
   try {
-    if (isCloudinaryConfigured) {
+    if (useMongoUploads) {
+      const url = await storeMongoUpload(file);
+      await fs.promises.unlink(file.path).catch(error => console.error('Error deleting temp file:', error.message));
+      return { url, fileName: file.originalname, fileSize: file.size };
+    } else if (isCloudinaryConfigured) {
       // Determine resource type based on mime type
       let resourceType = 'auto';
       if (file.mimetype.startsWith('video/')) {

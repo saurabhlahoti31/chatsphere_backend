@@ -1,16 +1,17 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import { isCloudinaryConfigured } from '../config/cloudinary.js';
-import { hasPersistentUploadDirectory, uploadDirectory } from '../config/uploads.js';
+import os from 'node:os';
+import { uploadDirectory, useMongoUploads } from '../config/uploads.js';
 
 // Ensure uploads directory exists
-fs.mkdirSync(uploadDirectory, { recursive: true });
+const stagingDirectory = useMongoUploads ? path.join(os.tmpdir(), 'chatsphere-uploads') : uploadDirectory;
+fs.mkdirSync(stagingDirectory, { recursive: true });
 
 // Multer disk storage configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, uploadDirectory);
+    cb(null, stagingDirectory);
   },
   filename: (req, file, cb) => {
     // Generate unique name: timestamp + random number + original extension
@@ -21,12 +22,6 @@ const storage = multer.diskStorage({
 
 // File filter (allowing images, video, audio, pdf, docx, zip)
 const fileFilter = (req, file, cb) => {
-  if (process.env.RENDER === 'true' && !isCloudinaryConfigured && !hasPersistentUploadDirectory) {
-    const error = new Error('File sharing is unavailable until persistent storage is configured.');
-    error.statusCode = 503;
-    return cb(error);
-  }
-
   const allowedExtensions = [
     '.png', '.jpg', '.jpeg', '.gif', '.webp', // Images
     '.mp4', '.mov', '.avi', '.mkv',           // Videos
