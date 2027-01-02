@@ -109,6 +109,7 @@ export const login = async (req, res, next) => {
       const message = `Your ChatSphere verification OTP is: ${otp}. This OTP is valid for 10 minutes.`;
       const html = getOtpEmailTemplate(user.name, otp, 'Verify your ChatSphere Account');
 
+      let otpSent = false;
       try {
         await sendEmail({
           email: user.email,
@@ -116,13 +117,15 @@ export const login = async (req, res, next) => {
           message,
           html,
         });
+        otpSent = true;
       } catch (err) {
         console.error('Error sending login verification email:', err);
       }
 
       return res.status(403).json({
         success: false,
-        message: 'Please verify your email to log in. A new OTP has been sent to your email.',
+        message: otpSent ? 'Please verify your email to log in. A new OTP was sent.' : 'Verification email could not be sent.',
+        otpSent,
         requiresVerification: true,
         email: user.email,
       });
