@@ -46,6 +46,7 @@ export const register = async (req, res, next) => {
     const message = `Welcome to ChatSphere! Your email verification OTP is: ${otp}. This OTP is valid for 10 minutes.`;
     const html = getOtpEmailTemplate(name, otp, `Welcome to ChatSphere, ${name}!`);
 
+    let otpSent = false;
     try {
       await sendEmail({
         email: user.email,
@@ -53,13 +54,15 @@ export const register = async (req, res, next) => {
         message,
         html,
       });
+      otpSent = true;
     } catch (err) {
       console.error('Error sending verification email:', err);
     }
 
     res.status(201).json({
       success: true,
-      message: 'Registration successful! Verification OTP sent to your email.',
+      message: otpSent ? 'Registration successful! Verification OTP sent to your email.' : 'Account created. Verification email could not be sent.',
+      otpSent,
       email: user.email,
     });
   } catch (error) {
@@ -545,6 +548,7 @@ export const resendOtp = async (req, res, next) => {
       });
     } catch (err) {
       console.error('Error sending resend OTP email:', err);
+      return res.status(503).json({ success: false, message: 'Could not send the verification email. Please try again later.' });
     }
 
     res.status(200).json({
